@@ -15,8 +15,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle assembleDebug
+      - name: Build signed APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -eu
+          test -n "$KEYSTORE_BASE64" && test -n "$KEYSTORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > release.keystore
+          gradle assembleRelease
       - uses: actions/upload-artifact@v4
         with:
-          name: DONIX-FIGURE-COLLECTION-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: DONIX-FIGURE-COLLECTION-signed
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
