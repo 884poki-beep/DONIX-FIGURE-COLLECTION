@@ -6,4 +6,4 @@ android {
  signingConfigs { release { if (System.getenv('KEYSTORE_PASSWORD')) { storeFile rootProject.file('release.keystore'); storePassword System.getenv('KEYSTORE_PASSWORD'); keyAlias System.getenv('KEY_ALIAS'); keyPassword System.getenv('KEY_PASSWORD') } } }
  buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
 }
-dependencies { implementation 'com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1' }
+dependencies { implementation 'com.google.android.gms:play-services-nearby:19.3.0'; implementation 'com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1' }
