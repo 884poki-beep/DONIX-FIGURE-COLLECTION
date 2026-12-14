@@ -1,13 +1,13 @@
 package com.donix.figure;
 import android.app.*;import android.content.*;import android.graphics.*;import android.view.*;import android.widget.*;import java.io.*;import java.util.*;
 public class FigureGames {
- final MainActivity a; final Random rng=new Random(); final String[] modes={"格闘バトル","大冒険","攻防戦","コンボパズル","おはじき"}; final ArrayList<File> all=new ArrayList<>(),team=new ArrayList<>(); int mode; Dialog dialog;
+ final MainActivity a; final Random rng=new Random(); final String[] modes={"格闘バトル","大冒険","攻防戦","コンボパズル","おはじき"}; final ArrayList<File> all=new ArrayList<>(),team=new ArrayList<>(); int mode; boolean nearby; Dialog dialog;
  FigureGames(MainActivity a){this.a=a;File[] fs=a.getFilesDir().listFiles();if(fs!=null)for(File f:fs)if(f.getName().startsWith("figure_")&&f.getName().endsWith(".png")&&a.belongs(f))all.add(f);Collections.sort(all);}
  String name(File f){return a.prefs.getString(f.getName()+"name",a.prefs.getString(f.getName()+"series","未登録"));}
  int xp(File f){return a.prefs.getInt("gamexp_"+f.getName(),0);} int level(File f){return Math.min(99,1+xp(f)/100);}
- void open(){if(all.size()<2){Toast.makeText(a,"このシリーズにフィギュアを2体以上登録してください",1).show();return;}new AlertDialog.Builder(a).setTitle("DONIX FIGURE GAMES").setItems(new String[]{"大冒険","おはじき","攻防戦","フィギュア回転バトル"},(d,i)->{mode=new int[]{1,4,2,5}[i];team.clear();pick();}).show();}
+ void open(){if(all.isEmpty()){Toast.makeText(a,"このシリーズにフィギュアを登録してください",1).show();return;}new AlertDialog.Builder(a).setTitle("DONIX FIGURE GAMES").setItems(new String[]{"大冒険","おはじき","攻防戦","フィギュア回転バトル"},(d,i)->{mode=new int[]{1,4,2,5}[i];team.clear();nearby=false;if(mode==4||mode==5)new AlertDialog.Builder(a).setTitle("プレイ方法").setItems(new String[]{"1人で遊ぶ","Bluetooth対戦"},(x,j)->{nearby=j==1;if(!nearby&&all.size()<2){Toast.makeText(a,"1人用には2体以上必要です",0).show();return;}pick();}).show();else if(all.size()>=2)pick();else Toast.makeText(a,"2体以上必要です",0).show();}).show();}
  void pick(){
- int max=(mode==0||mode==5)?1:Math.min(all.size()-1,mode==3?6:(mode==1||mode==4)?4:3);
+ int max=(mode==0||mode==5)?1:Math.min(all.size()-(nearby?0:1),mode==3?6:(mode==1||mode==4)?4:3);
  ArrayList<File> visible=new ArrayList<>(all);android.widget.GridView grid=new android.widget.GridView(a);grid.setNumColumns(3);grid.setVerticalSpacing(8);grid.setHorizontalSpacing(8);grid.setPadding(8,8,8,8);
  android.widget.BaseAdapter adapter=new android.widget.BaseAdapter(){
  public int getCount(){return visible.size();}public Object getItem(int i){return visible.get(i); }public long getItemId(int i){return i;}
@@ -18,7 +18,7 @@ public class FigureGames {
  };
  grid.setAdapter(adapter);LinearLayout panel=new LinearLayout(a);panel.setOrientation(1);CheckBox filter=new CheckBox(a);filter.setText("お気に入りのみ表示");panel.addView(filter);panel.addView(grid,new LinearLayout.LayoutParams(-1,(int)(360*a.getResources().getDisplayMetrics().density)));filter.setOnCheckedChangeListener((b,on)->{visible.clear();for(File f:all)if(!on||a.prefs.getBoolean("favorite_"+f.getName(),false))visible.add(f);adapter.notifyDataSetChanged();});AlertDialog dialog=new AlertDialog.Builder(a).setTitle("展示棚から選択（最大"+max+"体）").setView(panel).setPositiveButton("開始",null).setNegativeButton("取消",null).create();
  grid.setOnItemClickListener((p,v,i,id)->{File f=visible.get(i);if(team.contains(f))team.remove(f);else if(max==1){team.clear();team.add(f);}else if(team.size()<max)team.add(f);else{Toast.makeText(a,"最大"+max+"体です",0).show();}adapter.notifyDataSetChanged();});
- dialog.show();dialog.getButton(-1).setOnClickListener(v->{if(team.isEmpty()){Toast.makeText(a,"フィギュアを選択してください",0).show();return;}dialog.dismiss();if(mode==1||mode==4)configurePortraits();else start();});
+ dialog.show();dialog.getButton(-1).setOnClickListener(v->{if(team.isEmpty()){Toast.makeText(a,"フィギュアを選択してください",0).show();return;}dialog.dismiss();if(nearby){new NearbyBattle(this).open();return;}if(mode==1||mode==4)configurePortraits();else start();});
  }
  void configurePortraits(){String[] labels=new String[team.size()+1];for(int i=0;i<team.size();i++)labels[i]=name(team.get(i));labels[team.size()]="ゲーム開始";new AlertDialog.Builder(a).setTitle("仲間の顔画像調整（任意）").setItems(labels,(d,i)->{if(i==team.size())start();else editPortrait(team.get(i));}).setNegativeButton("ゲーム開始",(d,w)->start()).show();}
  void editPortrait(File f){editPortrait(f,this::configurePortraits);}
