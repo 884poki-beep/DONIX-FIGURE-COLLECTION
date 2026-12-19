@@ -27,7 +27,7 @@ final class NearbyBattle {
  void send(float x,float y){if(closed)return;byte[] data=java.nio.ByteBuffer.allocate(9).put((byte)2).putFloat(x).putFloat(y).array();client.sendPayload(peer,Payload.fromBytes(data)).addOnFailureListener(e->fail("操作送信",e));}
  class Board extends View{
  final Paint p=new Paint(3);final int me=host?0:1;final boolean spin=g.mode==5;final SpinCommentary commentary=spin?new SpinCommentary(a):null;final Bitmap ring=asset(spin?"spin_ring":"game_flick"),yellow=asset("spin_yellow"),blue=asset("spin_blue");final float[] x={.5f,.5f},y={.75f,.25f},vx=new float[2],vy=new float[2];final int[] hp=new int[2],max=new int[2],active=new int[2];int turn=0,tick=0,hitTick=-100,loser=-1;float sx,sy,tx,ty,hx,hy;boolean drag,ready,otherReady,running,done;float rx,ry;android.media.ToneGenerator tone;
- Board(){super(a);try{tone=new android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC,90);}catch(Exception ignored){}for(int i=0;i<2;i++){for(Fighter f:teams[i])max[i]+=100+f.lv*10;hp[i]=max[i];}}
+ Board(){super(a);try{tone=new android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC,Math.round(a.audioVolume("effect")*100));}catch(Exception ignored){}for(int i=0;i<2;i++){for(Fighter f:teams[i])max[i]+=100+f.lv*10;hp[i]=max[i];}}
  Bitmap asset(String n){int id=a.getResources().getIdentifier(n,"drawable",a.getPackageName());return id==0?null:BitmapFactory.decodeResource(a.getResources(),id);}
  Fighter f(int i){return teams[i][active[i]%teams[i].length];}
  void remote(float xx,float yy){if(done||(spin&&(running||otherReady)))return;rx=xx;ry=yy;otherReady=true;begin();}
