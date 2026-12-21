@@ -5,7 +5,7 @@ final class GameArt {
  static float offsetX(MainActivity a,File f,boolean cut){return a.prefs.getInt(layoutKey(f,cut)+"_x",0)/100f;}
  static float offset(MainActivity a,File f,boolean cut){return a.prefs.getInt(layoutKey(f,cut)+"_y",0)/100f;}
  static boolean flip(MainActivity a,File f,boolean cut){return a.prefs.getBoolean(layoutKey(f,cut)+"_flip",false);}
- static float scale(MainActivity a,File f,boolean cut){return Math.max(25,Math.min(200,a.prefs.getInt("gameart_size_"+f.getName()+(cut?"_cut":"_portrait"),100)))/100f;}
+ static float scale(MainActivity a,File f,boolean cut){return Math.max(25,Math.min(cut?500:200,a.prefs.getInt("gameart_size_"+f.getName()+(cut?"_cut":"_portrait"),100)))/100f;}
  static File file(MainActivity a,File f,boolean cut){return new File(a.getFilesDir(),(cut?"cutin_":"companion_")+f.getName()+".png");}
  static final Map<String,Bitmap> cache=new HashMap<>();
  static Bitmap image(MainActivity a,File f,boolean cut){File p=file(a,f,cut);if(!p.isFile())return null;String k=p.getPath()+":"+p.lastModified();Bitmap b=cache.get(k);if(b==null){b=BitmapFactory.decodeFile(p.getPath());if(b!=null){if(cache.size()>24)cache.clear();cache.put(k,b);}}return b;}
