@@ -27,7 +27,29 @@ public class FigureGames {
  public View getView(int i,View old,ViewGroup parent){
  File f=visible.get(i);boolean selected=team.contains(f);boolean favorite=a.prefs.getBoolean("favorite_"+f.getName(),false);
  LinearLayout cell=new LinearLayout(a);cell.setOrientation(1);cell.setGravity(Gravity.CENTER);cell.setPadding(a.dp(4),a.dp(4),a.dp(4),a.dp(5));cell.setBackground(pickerFrame(selected?0xff17475d:0xff132737,0xff09141f,selected?cyan:edge,selected?3:1));
- FrameLayout art=new FrameLayout(a);ImageView img=new ImageView(a);img.setScaleType(ImageView.ScaleType.FIT_CENTER);img.setPadding(a.dp(2),a.dp(2),a.dp(2),a.dp(2));Bitmap b=thumbnail(GameArt.file(a,f,false));if(b==null)b=thumbnail(f);img.setImageBitmap(b);art.addView(img,new FrameLayout.LayoutParams(-1,-1));
+ FrameLayout art=new FrameLayout(a);
+ Bitmap companion=thumbnail(GameArt.file(a,f,false));
+ if(companion!=null){
+ final Bitmap portrait=companion;
+ final float zoom=GameArt.scale(a,f,false),dx=GameArt.offsetX(a,f,false),dy=GameArt.offset(a,f,false);
+ final boolean mirror=GameArt.flip(a,f,false);
+ View img=new View(a){
+ final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
+ @Override protected void onDraw(Canvas c){
+ super.onDraw(c);
+ float pad=a.dp(2),w=getWidth()-2*pad,h=getHeight()-2*pad;if(w<=0||h<=0)return;
+ // Match the landscape portrait preview proportions, independently of card size.
+ float fw=Math.min(w,h*1.2f),fh=fw/1.2f,cx=getWidth()/2f,cy=getHeight()/2f;
+ RectF frame=new RectF(cx-fw/2,cy-fh/2,cx+fw/2,cy+fh/2);
+ float k=Math.max(fw/portrait.getWidth(),fh/portrait.getHeight())*zoom;
+ float bw=portrait.getWidth()*k,bh=portrait.getHeight()*k;
+ c.save();c.clipRect(frame);c.translate(fw*dx,0);if(mirror)c.scale(-1,1,cx,cy);
+ c.drawBitmap(portrait,null,new RectF(cx-bw/2,cy-bh/2+fh*dy,cx+bw/2,cy+bh/2+fh*dy),paint);c.restore();
+ }
+ };art.addView(img,new FrameLayout.LayoutParams(-1,-1));
+ }else{
+ ImageView img=new ImageView(a);img.setScaleType(ImageView.ScaleType.FIT_CENTER);img.setPadding(a.dp(2),a.dp(2),a.dp(2),a.dp(2));img.setImageBitmap(thumbnail(f));art.addView(img,new FrameLayout.LayoutParams(-1,-1));
+ }
  if(favorite){TextView star=pickerText("★",20,0xffffd94e);star.setShadowLayer(a.dp(2),0,0,0xff000000);FrameLayout.LayoutParams sp=new FrameLayout.LayoutParams(a.dp(26),a.dp(26),Gravity.TOP|Gravity.RIGHT);art.addView(star,sp);}
  if(selected){TextView order=pickerText("✓"+(team.indexOf(f)+1),12,0xff072030);order.setTypeface(null,Typeface.BOLD);order.setBackground(pickerFrame(0xffc8ffff,cyan,cyan,1));FrameLayout.LayoutParams op=new FrameLayout.LayoutParams(a.dp(30),a.dp(22),Gravity.TOP|Gravity.LEFT);art.addView(order,op);}
  cell.addView(art,new LinearLayout.LayoutParams(-1,imageHeight));
